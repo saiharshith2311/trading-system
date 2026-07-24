@@ -1,0 +1,68 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# TEST CONFIGURATION
+# ═══════════════════════════════════════════════════════════════════════════════
+# This configuration is used ONLY when running tests.
+# Spring Boot automatically picks this up from src/test/resources.
+# ═══════════════════════════════════════════════════════════════════════════════
+
+spring:
+  # ─────────────────────────────────────────────────────────────────────────────
+  # H2 IN-MEMORY DATABASE (for testing)
+  # ─────────────────────────────────────────────────────────────────────────────
+  # H2 is an in-memory database that:
+  # - Starts fresh for each test run
+  # - Requires no external setup
+  # - Is very fast
+  # ─────────────────────────────────────────────────────────────────────────────
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: 
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop  # Create fresh schema for each test
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: true
+
+  # Enable H2 console for debugging tests (optional)
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+
+# ───────────────────────────────────────────────────────────────────────────────
+# JWT CONFIGURATION (for testing)
+# ───────────────────────────────────────────────────────────────────────────────
+jwt:
+  secret: "TestSecretKeyForUnitTestingPurposesOnly2024"
+  access-token-expiration: 3600000   # 1 hour for tests
+  refresh-token-expiration: 7200000  # 2 hours for tests
+
+# ───────────────────────────────────────────────────────────────────────────────
+# LOGGING (Minimal for tests)
+# ───────────────────────────────────────────────────────────────────────────────
+logging:
+  level:
+    root: WARN
+    com.trading.platform: DEBUG
+    org.springframework.test: DEBUG
+
+# ───────────────────────────────────────────────────────────────────────────────
+# TRADING SETTINGS (for testing)
+# ───────────────────────────────────────────────────────────────────────────────
+trading:
+  initial-balance: 100000.00
+  symbols:
+    - RELIANCE
+    - TCS
+    - INFY

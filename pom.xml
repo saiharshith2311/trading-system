@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    
+    <modelVersion>4.0.0</modelVersion>
+    
+    <!-- ═══════════════════════════════════════════════════════════════
+         PARENT: Spring Boot Starter Parent
+         Provides default configurations for Spring Boot projects
+         ═══════════════════════════════════════════════════════════════ -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.4.1</version>
+        <relativePath/>
+    </parent>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PROJECT METADATA
+         Identifies your project uniquely
+         ═══════════════════════════════════════════════════════════════ -->
+    <groupId>com.trading</groupId>
+    <artifactId>trading-platform</artifactId>
+    <version>1.0.0</version>
+    <name>Real-Time Trading Platform</name>
+    <description>A real-time stock trading simulation platform</description>
+    <packaging>jar</packaging>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PROPERTIES
+         Variables that can be reused throughout the POM
+         ═══════════════════════════════════════════════════════════════ -->
+    <properties>
+        <java.version>17</java.version>
+        <jjwt.version>0.12.6</jjwt.version>
+    </properties>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         DEPENDENCIES
+         External libraries our project needs
+         ═══════════════════════════════════════════════════════════════ -->
+    <dependencies>
+        
+        <!-- ─────────────────────────────────────────────────────────────
+             CORE SPRING BOOT STARTERS
+             ───────────────────────────────────────────────────────────── -->
+        
+        <!-- Web: REST APIs, HTTP handling, Embedded Tomcat -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- JPA: Database operations with Hibernate ORM -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- Security: Authentication, Authorization, Password encoding -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!-- WebSocket: Real-time bi-directional communication -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
+        <!-- Validation: Input validation annotations -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- Actuator: Health checks, metrics, monitoring -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- Prometheus: Expose metrics in Prometheus format at /actuator/prometheus -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+
+        <!-- ─────────────────────────────────────────────────────────────
+             DATABASE
+             ───────────────────────────────────────────────────────────── -->
+        
+        <!-- PostgreSQL Driver -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- H2 Database: In-memory DB for testing -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- ─────────────────────────────────────────────────────────────
+             SECURITY - JWT
+             ───────────────────────────────────────────────────────────── -->
+        
+        <!-- JJWT API -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>${jjwt.version}</version>
+        </dependency>
+        
+        <!-- JJWT Implementation -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>${jjwt.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        
+        <!-- JJWT Jackson: JSON processing for JWT -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>${jjwt.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- ─────────────────────────────────────────────────────────────
+             DEVELOPER TOOLS
+             ───────────────────────────────────────────────────────────── -->
+        
+        <!-- Lombok: Reduces boilerplate (getters, setters, constructors) -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- DevTools: Auto-restart, live reload during development -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ─────────────────────────────────────────────────────────────
+             DOCUMENTATION
+             ───────────────────────────────────────────────────────────── -->
+        
+        <!-- SpringDoc: OpenAPI/Swagger documentation -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>2.7.0</version>
+        </dependency>
+
+        <!-- ─────────────────────────────────────────────────────────────
+             YAHOO FINANCE
+             ───────────────────────────────────────────────────────────── -->
+        
+        <!-- Yahoo Finance API: Real stock price data -->
+        <dependency>
+            <groupId>com.yahoofinance-api</groupId>
+            <artifactId>YahooFinanceAPI</artifactId>
+            <version>3.17.0</version>
+        </dependency>
+
+        <!-- ─────────────────────────────────────────────────────────────
+             TESTING
+             ───────────────────────────────────────────────────────────── -->
+        
+        <!-- Spring Boot Test: JUnit 5, Mockito, MockMvc, etc. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Spring Security Test: Testing secured endpoints -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-data-redis</artifactId>
+</dependency>
+<dependency>
+    <groupId>io.lettuce</groupId>
+    <artifactId>lettuce-core</artifactId>
+</dependency>
+
+        <!-- ─────────────────────────────────────────────────────────────
+             KAFKA - Event Streaming
+             Why: Decouples order processing, enables async communication
+             Interview: "We use Kafka for event-driven architecture"
+             ───────────────────────────────────────────────────────────── -->
+        
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka</artifactId>
+        </dependency>
+
+        <!-- ─────────────────────────────────────────────────────────────
+             RESILIENCE4J - Circuit Breaker & Rate Limiting
+             Why: Handles failures gracefully, prevents cascade failures
+             Interview: "Circuit breaker opens after 5 failures, 50% fallback"
+             ───────────────────────────────────────────────────────────── -->
+        
+        <!-- Core resilience patterns -->
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-spring-boot3</artifactId>
+            <version>2.2.0</version>
+        </dependency>
+        
+        <!-- Rate limiting with token bucket -->
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-ratelimiter</artifactId>
+            <version>2.2.0</version>
+        </dependency>
+
+        <!-- AOP support for @CircuitBreaker annotations -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
+
+        <!-- ─────────────────────────────────────────────────────────────
+             METRICS - Prometheus + Micrometer
+             Why: Production monitoring, track P99 latency, cache hits
+             Interview: "P99 latency is 12ms, 95% cache hit rate"
+             ───────────────────────────────────────────────────────────── -->
+        
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+        </dependency>
+
+
+    </dependencies>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         BUILD CONFIGURATION
+         How Maven should build the project
+         ═══════════════════════════════════════════════════════════════ -->
+    <build>
+        <plugins>
+            <!-- Spring Boot Maven Plugin: Creates executable JAR -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <!-- Exclude Lombok from final JAR (not needed at runtime) -->
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+
+            <!-- Maven Compiler Plugin: Java version configuration -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.11.0</version>
+                <configuration>
+                    <release>${java.version}</release>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>1.18.36</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+
+            <!-- Surefire Plugin: Runs unit tests -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

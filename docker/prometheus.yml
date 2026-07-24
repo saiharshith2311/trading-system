@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: trading-platform
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - app:8082
+        labels:
+          application: trading-platform

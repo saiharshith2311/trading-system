@@ -1,0 +1,224 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# REAL-TIME TRADING PLATFORM - APPLICATION CONFIGURATION
+# ═══════════════════════════════════════════════════════════════════════════════
+# This file contains all application settings.
+# Spring Boot loads this automatically on startup.
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# ───────────────────────────────────────────────────────────────────────────────
+# SERVER CONFIGURATION
+# ───────────────────────────────────────────────────────────────────────────────
+server:
+  port: 8081 # Changed from 8080 (EcomApp uses 8080)
+  servlet:
+    context-path: /api # All endpoints will be prefixed with /api
+
+# ───────────────────────────────────────────────────────────────────────────────
+# APPLICATION INFO
+# ───────────────────────────────────────────────────────────────────────────────
+spring:
+  application:
+    name: trading-platform
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # DATABASE CONFIGURATION (PostgreSQL)
+  # ─────────────────────────────────────────────────────────────────────────────
+  datasource:
+    url: jdbc:postgresql://localhost:5432/trading_db
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+    # HikariCP Connection Pool Settings (default in Spring Boot)
+    hikari:
+      maximum-pool-size: 10 # Max connections in the pool
+      minimum-idle: 5 # Min idle connections
+      idle-timeout: 300000 # 5 minutes idle timeout
+      connection-timeout: 20000 # 20 seconds connection timeout
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # JPA / HIBERNATE CONFIGURATION
+  # ─────────────────────────────────────────────────────────────────────────────
+  jpa:
+    # hibernate.ddl-auto options:
+    # - none: No schema changes (production)
+    # - validate: Validate schema matches entities
+    # - update: Update schema to match entities (careful in prod!)
+    # - create: Drop and recreate schema on startup
+    # - create-drop: Drop on shutdown
+    hibernate:
+      ddl-auto: update # Use 'validate' in production!
+
+    show-sql: true # Log all SQL queries (disable in production)
+
+    properties:
+      hibernate:
+        format_sql: true # Pretty print SQL
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        # Performance optimizations
+        jdbc:
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # JACKSON (JSON) CONFIGURATION
+  # ─────────────────────────────────────────────────────────────────────────────
+  jackson:
+    # Serialize dates in ISO-8601 format
+    serialization:
+      write-dates-as-timestamps: false
+    # Don't fail on unknown properties in JSON
+    deserialization:
+      fail-on-unknown-properties: false
+    # Use ISO date format
+    date-format: yyyy-MM-dd'T'HH:mm:ss.SSSZ
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # REDIS CONFIGURATION
+  # ─────────────────────────────────────────────────────────────────────────────
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 10
+          max-idle: 5
+          min-idle: 2
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # KAFKA CONFIGURATION
+  # Interview: "We use Kafka for event-driven order processing"
+  # ─────────────────────────────────────────────────────────────────────────────
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all # Wait for all replicas (most durable)
+      retries: 3
+    consumer:
+      group-id: trading-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.trading.platform.event
+
+# ───────────────────────────────────────────────────────────────────────────────
+# JWT CONFIGURATION
+# ───────────────────────────────────────────────────────────────────────────────
+jwt:
+  # Secret key for signing tokens (CHANGE THIS IN PRODUCTION!)
+  # In production, use environment variables or secrets management
+  secret: "ThisIsAVerySecureSecretKeyForJWTTokenGeneration2024TradingPlatform"
+
+  # Token expiration in milliseconds
+  access-token-expiration: 86400000 # 24 hours
+  refresh-token-expiration: 604800000 # 7 days
+
+# ───────────────────────────────────────────────────────────────────────────────
+# LOGGING CONFIGURATION
+# ───────────────────────────────────────────────────────────────────────────────
+logging:
+  level:
+    root: INFO
+    com.trading.platform: DEBUG # Our application - verbose logging
+    org.springframework.security: DEBUG # Security events
+    org.hibernate.SQL: DEBUG # SQL queries
+    org.hibernate.orm.jdbc.bind: TRACE # SQL parameters (careful - verbose!)
+    org.apache.kafka: WARN # Reduce Kafka noise
+
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# ───────────────────────────────────────────────────────────────────────────────
+# ACTUATOR (MONITORING) CONFIGURATION
+# Interview: "We expose Prometheus metrics for P99 latency tracking"
+# ───────────────────────────────────────────────────────────────────────────────
+management:
+  server:
+    port: 8082 # Separate port for actuator (avoids /api context-path issue)
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus # Expose Prometheus endpoint
+  endpoint:
+    health:
+      show-details: always # Show all health details
+  metrics:
+    export:
+      prometheus:
+        enabled: true # Enable Prometheus metrics export
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true # Track request latencies
+      percentiles:
+        http.server.requests: 0.5, 0.95, 0.99 # P50, P95, P99
+
+# ───────────────────────────────────────────────────────────────────────────────
+# RESILIENCE4J - Circuit Breaker Configuration
+# Interview: "Circuit breaker opens after 5 failures, 50% threshold"
+# ───────────────────────────────────────────────────────────────────────────────
+resilience4j:
+  circuitbreaker:
+    instances:
+      yahooFinance: # Circuit breaker for Yahoo Finance API
+        registerHealthIndicator: true
+        slidingWindowSize: 10 # Consider last 10 calls
+        failureRateThreshold: 50 # Open if 50% fail
+        waitDurationInOpenState: 30s # Wait 30s before half-open
+        permittedNumberOfCallsInHalfOpenState: 3 # Try 3 calls in half-open
+        slowCallRateThreshold: 80 # Open if 80% are slow
+        slowCallDurationThreshold: 2s # Calls > 2s are "slow"
+  ratelimiter:
+    instances:
+      orderApi: # Rate limit for order placement
+        limitForPeriod: 100 # 100 requests
+        limitRefreshPeriod: 1m # per minute
+        timeoutDuration: 0s # Don't wait, fail immediately
+
+# ───────────────────────────────────────────────────────────────────────────────
+# SPRINGDOC (SWAGGER) CONFIGURATION
+# ───────────────────────────────────────────────────────────────────────────────
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+# ───────────────────────────────────────────────────────────────────────────────
+# TRADING PLATFORM SPECIFIC SETTINGS
+# ───────────────────────────────────────────────────────────────────────────────
+trading:
+  # Initial cash balance for new users (in INR)
+  initial-balance: 100000.00
+
+  # Market hours (for future use)
+  market:
+    open-time: "09:15"
+    close-time: "15:30"
+
+  # Latency arbitrage detection threshold (our unique feature!)
+  # Orders submitted > 100ms after last price update are flagged
+  latency-arbitrage-threshold-ms: 100
+
+  # When true, orders flagged as potential arbitrage are rejected
+  reject-arbitrage-orders: false
+
+  # Supported stock symbols (mock data)
+  symbols:
+    - RELIANCE
+    - TCS
+    - INFY
+    - HDFC
+    - ICICI
+    - SBIN
+    - WIPRO
+    - BHARTIARTL
+    - ITC
+    - LT

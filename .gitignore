@@ -1,0 +1,115 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# RealTimeTradingSystem — .gitignore
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# ─── Build / compiled output ───────────────────────────────────────────────────
+target/
+build/
+out/
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# ─── Maven wrapper (optional local copies) ─────────────────────────────────────
+.mvn/wrapper/maven-wrapper.jar
+
+# ─── IDE / editor ──────────────────────────────────────────────────────────────
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+nbproject/
+*.swp
+*~
+
+# ─── Agent / local AI tooling ──────────────────────────────────────────────────
+.agent/
+
+# ─── Logs & temporary debug dumps ──────────────────────────────────────────────
+*.log
+logs/
+build-log.txt
+compile-error.txt
+detailed-error.txt
+error.txt
+test-output.txt
+test_compile.log
+test_run.log
+compile.log
+spring-boot.log
+spring-boot-error.log
+
+# ─── Test / coverage artifacts ─────────────────────────────────────────────────
+test-output/
+coverage/
+*.exec
+.jacoco/
+surefire-reports/
+
+# ─── Environment & secrets ─────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.env
+application-local.yml
+application-prod.yml
+**/secrets/
+*.pem
+*.key
+
+# ─── OS junk ───────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# ─── Installers & binaries (do not belong in this repo) ─────────────────────────
+*.exe
+*.msi
+*.dmg
+*.pkg
+*.winmd
+Codex Installer.exe
+CursorUserSetup*.exe
+Docker Desktop Installer.exe
+HackerRank-latest-setup.exe
+Zed-*.exe
+Microsoft.Services.Store.winmd
+
+# ─── Personal / unrelated media & documents ────────────────────────────────────
+*.pdf
+*.docx
+*.doc
+*.webp
+*.jpg
+*.jpeg
+*.png
+*.gif
+!src/**/*.png
+!src/**/*.jpg
+!src/**/*.jpeg
+!src/**/*.gif
+!src/**/*.webp
+Shinchan.webp
+stewiw.jpg
+Axlero Offer Letter*.pdf
+trading_platform_report.docx
+
+# ─── Markdown docs (keep only README) ──────────────────────────────────────────
+*.md
+!README.md
+!readme.md
+
+# ─── Misc backups / temp ───────────────────────────────────────────────────────
+*.tmp
+*.bak
+*.backup
+*.orig
+*.old

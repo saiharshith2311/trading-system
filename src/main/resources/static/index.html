@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Platform - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.8);
+            --bg-glass: rgba(255, 255, 255, 0.05);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.1) 0%, transparent 50%);
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            color: var(--primary);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--danger);
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.connected {
+            background: var(--success);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-glass);
+            border-radius: 50px;
+            border: 1px solid var(--border);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--success));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: white;
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 1.5rem;
+            padding: 1.5rem 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title i {
+            color: var(--primary);
+        }
+
+        /* Stock Prices Grid */
+        .prices-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stock-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stock-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .stock-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stock-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+        }
+
+        .stock-card.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .stock-symbol {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stock-name {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .stock-price {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .stock-change {
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stock-change.positive {
+            color: var(--success);
+        }
+
+        .stock-change.negative {
+            color: var(--danger);
+        }
+
+        /* Order Form */
+        .order-card {
+            position: sticky;
+            top: 100px;
+        }
+
+        .order-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .order-tab {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--bg-glass);
+            color: var(--text-secondary);
+        }
+
+        .order-tab.buy {
+            border: 1px solid var(--border);
+        }
+
+        .order-tab.sell {
+            border: 1px solid var(--border);
+        }
+
+        .order-tab.buy.active {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .order-tab.sell.active {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1rem;
+            padding-right: 2.5rem;
+        }
+
+        .order-summary {
+            background: var(--bg-glass);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .summary-row:last-child {
+            margin-bottom: 0;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .submit-btn.buy {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+        }
+
+        .submit-btn.sell {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            color: white;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Portfolio & Orders Section */
+        .bottom-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table td {
+            padding: 1rem 0.75rem;
+            font-size: 0.875rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--bg-glass);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.filled {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .status-badge.pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .status-badge.cancelled {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .side-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .side-badge.buy {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .side-badge.sell {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        /* Login Page */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header .logo {
+            font-size: 2rem;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-header p {
+            color: var(--text-secondary);
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+        }
+
+        .auth-switch a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .auth-switch a:hover {
+            text-decoration: underline;
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+            min-width: 300px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .toast i {
+            font-size: 1.25rem;
+        }
+
+        .toast.success i {
+            color: var(--success);
+        }
+
+        .toast.error i {
+            color: var(--danger);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .prices-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .bottom-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <span>TradePro</span>
+                </div>
+                <p>Sign in to your trading account</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="loginEmail" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="loginPassword" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="submit-btn login-btn">
+                    <span id="loginBtnText">Sign In</span>
+                    <div class="spinner hidden" id="loginSpinner"></div>
+                </button>
+            </form>
+
+            <div class="auth-switch">
+                Don't have an account? <a href="#" id="showRegister">Register</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Page -->
+    <div class="login-container hidden" id="registerPage">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <span>TradePro</span>
+                </div>
+                <p>Create your trading account</p>
+            </div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label class="form-label">First Name</label>
+                    <input type="text" class="form-input" id="regFirstName" placeholder="John" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" class="form-input" id="regLastName" placeholder="Doe" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="regEmail" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="regPassword" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="submit-btn login-btn">
+                    <span id="regBtnText">Create Account</span>
+                    <div class="spinner hidden" id="regSpinner"></div>
+                </button>
+            </form>
+
+            <div class="auth-switch">
+                Already have an account? <a href="#" id="showLogin">Sign In</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="hidden" id="dashboard">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <span>TradePro</span>
+            </div>
+            <div class="header-right">
+                <div class="connection-status">
+                    <div class="status-dot" id="wsStatus"></div>
+                    <span id="wsStatusText">Disconnected</span>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <span id="userName">User</span>
+                </div>
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-container">
+            <!-- Left Column -->
+            <div class="left-column">
+                <!-- Stock Prices -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-chart-bar"></i>
+                            Live Market Prices
+                        </h2>
+                        <span style="color: var(--text-secondary); font-size: 0.875rem;">
+                            Click to trade
+                        </span>
+                    </div>
+                    <div class="prices-grid" id="pricesGrid">
+                        <!-- Stocks will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Bottom Section -->
+                <div class="bottom-section">
+                    <!-- Portfolio -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-wallet"></i>
+                                Portfolio
+                            </h2>
+                            <span style="color: var(--primary); font-weight: 600;" id="cashBalance">₹0.00</span>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Symbol</th>
+                                    <th>Qty</th>
+                                    <th>Avg Cost</th>
+                                    <th>Current</th>
+                                    <th>P&L</th>
+                                </tr>
+                            </thead>
+                            <tbody id="portfolioTable">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: var(--text-secondary);">
+                                        No positions yet
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Orders -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-list-alt"></i>
+                                Recent Orders
+                            </h2>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Symbol</th>
+                                    <th>Side</th>
+                                    <th>Qty</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTable">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: var(--text-secondary);">
+                                        No orders yet
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Order Form -->
+            <div class="right-column">
+                <div class="card order-card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-exchange-alt"></i>
+                            Place Order
+                        </h2>
+                    </div>
+
+                    <div class="order-tabs">
+                        <button class="order-tab buy active" id="buyTab">BUY</button>
+                        <button class="order-tab sell" id="sellTab">SELL</button>
+                    </div>
+
+                    <form id="orderForm">
+                        <div class="form-group">
+                            <label class="form-label">Symbol</label>
+                            <select class="form-input form-select" id="orderSymbol">
+                                <option value="RELIANCE">RELIANCE</option>
+                                <option value="TCS">TCS</option>
+                                <option value="INFY">INFY</option>
+                                <option value="HDFC">HDFC</option>
+                                <option value="ICICI">ICICI</option>
+                                <option value="BHARTI">BHARTI</option>
+                                <option value="ITC">ITC</option>
+                                <option value="SBIN">SBIN</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Order Type</label>
+                            <select class="form-input form-select" id="orderType">
+                                <option value="LIMIT">Limit</option>
+                                <option value="MARKET">Market</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Quantity</label>
+                            <input type="number" class="form-input" id="orderQuantity" min="1" value="10" required>
+                        </div>
+
+                        <div class="form-group" id="priceGroup">
+                            <label class="form-label">Price (₹)</label>
+                            <input type="number" class="form-input" id="orderPrice" step="0.01" min="0.01" required>
+                        </div>
+
+                        <div class="order-summary">
+                            <div class="summary-row">
+                                <span>Symbol</span>
+                                <span id="summarySymbol">RELIANCE</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Quantity</span>
+                                <span id="summaryQty">10</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Price</span>
+                                <span id="summaryPrice">₹0.00</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Total Value</span>
+                                <span id="summaryTotal">₹0.00</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn buy" id="submitOrder">
+                            <i class="fas fa-check"></i>
+                            <span id="submitBtnText">Place BUY Order</span>
+                            <div class="spinner hidden" id="orderSpinner"></div>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_BASE = 'http://localhost:8081/api';
+        const WS_URL = 'ws://localhost:8081/api/ws/prices';
+
+        // State
+        let token = localStorage.getItem('token');
+        let user = JSON.parse(localStorage.getItem('user') || 'null');
+        let ws = null;
+        let prices = {};
+        let selectedSymbol = 'RELIANCE';
+        let orderSide = 'BUY';
+
+        // Stock metadata
+        const stockMeta = {
+            'RELIANCE': { name: 'Reliance Industries', basePrice: 2500 },
+            'TCS': { name: 'Tata Consultancy', basePrice: 3800 },
+            'INFY': { name: 'Infosys Limited', basePrice: 1450 },
+            'HDFC': { name: 'HDFC Bank', basePrice: 1650 },
+            'ICICI': { name: 'ICICI Bank', basePrice: 980 },
+            'BHARTI': { name: 'Bharti Airtel', basePrice: 850 },
+            'ITC': { name: 'ITC Limited', basePrice: 420 },
+            'SBIN': { name: 'State Bank of India', basePrice: 620 }
+        };
+
+        // Initialize prices
+        Object.keys(stockMeta).forEach(symbol => {
+            prices[symbol] = {
+                symbol,
+                price: stockMeta[symbol].basePrice,
+                change: 0,
+                changePercent: 0
+            };
+        });
+
+        // DOM Elements
+        const loginPage = document.getElementById('loginPage');
+        const registerPage = document.getElementById('registerPage');
+        const dashboard = document.getElementById('dashboard');
+        const pricesGrid = document.getElementById('pricesGrid');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            if (token && user) {
+                showDashboard();
+            } else {
+                showLogin();
+            }
+            setupEventListeners();
+        });
+
+        // Event Listeners
+        function setupEventListeners() {
+            // Auth forms
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('registerForm').addEventListener('submit', handleRegister);
+            document.getElementById('showRegister').addEventListener('click', (e) => {
+                e.preventDefault();
+                showRegister();
+            });
+            document.getElementById('showLogin').addEventListener('click', (e) => {
+                e.preventDefault();
+                showLogin();
+            });
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+
+            // Order tabs
+            document.getElementById('buyTab').addEventListener('click', () => setOrderSide('BUY'));
+            document.getElementById('sellTab').addEventListener('click', () => setOrderSide('SELL'));
+
+            // Order form
+            document.getElementById('orderForm').addEventListener('submit', handlePlaceOrder);
+            document.getElementById('orderSymbol').addEventListener('change', updateOrderSummary);
+            document.getElementById('orderQuantity').addEventListener('input', updateOrderSummary);
+            document.getElementById('orderPrice').addEventListener('input', updateOrderSummary);
+            document.getElementById('orderType').addEventListener('change', handleOrderTypeChange);
+        }
+
+        // Auth Functions
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            setLoading('loginBtnText', 'loginSpinner', true);
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    token = data.token;
+                    user = { email: data.email, fullName: data.fullName };
+                    localStorage.setItem('token', token);
+                    localStorage.setItem('user', JSON.stringify(user));
+                    showToast('Login successful!', 'success');
+                    showDashboard();
+                } else {
+                    showToast(data.message || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showToast('Connection error. Is the server running?', 'error');
+            }
+
+            setLoading('loginBtnText', 'loginSpinner', false);
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const firstName = document.getElementById('regFirstName').value;
+            const lastName = document.getElementById('regLastName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+
+            setLoading('regBtnText', 'regSpinner', true);
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ firstName, lastName, email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    token = data.token;
+                    user = { email: data.email, fullName: data.fullName };
+                    localStorage.setItem('token', token);
+                    localStorage.setItem('user', JSON.stringify(user));
+                    showToast('Account created successfully!', 'success');
+                    showDashboard();
+                } else {
+                    showToast(data.message || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                showToast('Connection error. Is the server running?', 'error');
+            }
+
+            setLoading('regBtnText', 'regSpinner', false);
+        }
+
+        function handleLogout() {
+            token = null;
+            user = null;
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            if (ws) ws.close();
+            showLogin();
+            showToast('Logged out successfully', 'success');
+        }
+
+        // Page Navigation
+        function showLogin() {
+            loginPage.classList.remove('hidden');
+            registerPage.classList.add('hidden');
+            dashboard.classList.add('hidden');
+        }
+
+        function showRegister() {
+            loginPage.classList.add('hidden');
+            registerPage.classList.remove('hidden');
+            dashboard.classList.add('hidden');
+        }
+
+        function showDashboard() {
+            loginPage.classList.add('hidden');
+            registerPage.classList.add('hidden');
+            dashboard.classList.remove('hidden');
+
+            // Update user info
+            const displayName = user?.fullName?.split(' ')[0] || 'User';
+            document.getElementById('userName').textContent = displayName;
+            document.getElementById('userAvatar').textContent = displayName[0].toUpperCase();
+
+            // Initialize
+            renderPricesGrid();
+            connectWebSocket();
+            loadPortfolio();
+            loadOrders();
+            updateOrderSummary();
+        }
+
+        // WebSocket
+        function connectWebSocket() {
+            ws = new WebSocket(WS_URL);
+
+            ws.onopen = () => {
+                document.getElementById('wsStatus').classList.add('connected');
+                document.getElementById('wsStatusText').textContent = 'Live';
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                prices[data.symbol] = data;
+                updateStockCard(data.symbol);
+                updateOrderSummary();
+            };
+
+            ws.onclose = () => {
+                document.getElementById('wsStatus').classList.remove('connected');
+                document.getElementById('wsStatusText').textContent = 'Disconnected';
+                // Reconnect after 3 seconds
+                setTimeout(connectWebSocket, 3000);
+            };
+
+            ws.onerror = () => {
+                console.error('WebSocket error');
+            };
+        }
+
+        // Render Functions
+        function renderPricesGrid() {
+            pricesGrid.innerHTML = Object.keys(stockMeta).map(symbol => `
+                <div class="stock-card ${symbol === selectedSymbol ? 'selected' : ''}" 
+                     data-symbol="${symbol}" onclick="selectStock('${symbol}')">
+                    <div class="stock-symbol">${symbol}</div>
+                    <div class="stock-name">${stockMeta[symbol].name}</div>
+                    <div class="stock-price" id="price-${symbol}">₹${formatNumber(prices[symbol].price)}</div>
+                    <div class="stock-change ${prices[symbol].changePercent >= 0 ? 'positive' : 'negative'}" id="change-${symbol}">
+                        <i class="fas fa-caret-${prices[symbol].changePercent >= 0 ? 'up' : 'down'}"></i>
+                        ${formatNumber(Math.abs(prices[symbol].changePercent))}%
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStockCard(symbol) {
+            const priceEl = document.getElementById(`price-${symbol}`);
+            const changeEl = document.getElementById(`change-${symbol}`);
+
+            if (priceEl && changeEl) {
+                const data = prices[symbol];
+                priceEl.textContent = `₹${formatNumber(data.price)}`;
+                changeEl.className = `stock-change ${data.changePercent >= 0 ? 'positive' : 'negative'}`;
+                changeEl.innerHTML = `
+                    <i class="fas fa-caret-${data.changePercent >= 0 ? 'up' : 'down'}"></i>
+                    ${formatNumber(Math.abs(data.changePercent))}%
+                `;
+            }
+        }
+
+        function selectStock(symbol) {
+            selectedSymbol = symbol;
+            document.querySelectorAll('.stock-card').forEach(card => {
+                card.classList.toggle('selected', card.dataset.symbol === symbol);
+            });
+            document.getElementById('orderSymbol').value = symbol;
+            document.getElementById('orderPrice').value = prices[symbol].price.toFixed(2);
+            updateOrderSummary();
+        }
+
+        // Order Functions
+        function setOrderSide(side) {
+            orderSide = side;
+            document.getElementById('buyTab').classList.toggle('active', side === 'BUY');
+            document.getElementById('sellTab').classList.toggle('active', side === 'SELL');
+
+            const submitBtn = document.getElementById('submitOrder');
+            submitBtn.className = `submit-btn ${side.toLowerCase()}`;
+            document.getElementById('submitBtnText').textContent = `Place ${side} Order`;
+        }
+
+        function handleOrderTypeChange() {
+            const orderType = document.getElementById('orderType').value;
+            const priceGroup = document.getElementById('priceGroup');
+            priceGroup.style.display = orderType === 'LIMIT' ? 'block' : 'none';
+            updateOrderSummary();
+        }
+
+        function updateOrderSummary() {
+            const symbol = document.getElementById('orderSymbol').value;
+            const quantity = parseInt(document.getElementById('orderQuantity').value) || 0;
+            const price = parseFloat(document.getElementById('orderPrice').value) || prices[symbol]?.price || 0;
+            const total = quantity * price;
+
+            document.getElementById('summarySymbol').textContent = symbol;
+            document.getElementById('summaryQty').textContent = quantity;
+            document.getElementById('summaryPrice').textContent = `₹${formatNumber(price)}`;
+            document.getElementById('summaryTotal').textContent = `₹${formatNumber(total)}`;
+        }
+
+        async function handlePlaceOrder(e) {
+            e.preventDefault();
+
+            const symbol = document.getElementById('orderSymbol').value;
+            const orderType = document.getElementById('orderType').value;
+            const quantity = parseInt(document.getElementById('orderQuantity').value);
+            const price = parseFloat(document.getElementById('orderPrice').value);
+
+            setLoading('submitBtnText', 'orderSpinner', true);
+
+            try {
+                const response = await fetch(`${API_BASE}/orders`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        symbol,
+                        side: orderSide,
+                        orderType,
+                        quantity,
+                        price
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast(`Order placed! Status: ${data.status}`, 'success');
+                    loadOrders();
+                    loadPortfolio();
+                } else {
+                    showToast(data.message || 'Order failed', 'error');
+                }
+            } catch (error) {
+                showToast('Connection error', 'error');
+            }
+
+            setLoading('submitBtnText', 'orderSpinner', false);
+        }
+
+        // Data Loading
+        async function loadPortfolio() {
+            try {
+                const response = await fetch(`${API_BASE}/portfolio`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('cashBalance').textContent = `₹${formatNumber(data.cashBalance || 100000)}`;
+
+                    const positions = data.positions || [];
+                    const tbody = document.getElementById('portfolioTable');
+
+                    if (positions.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">No positions yet</td></tr>`;
+                    } else {
+                        tbody.innerHTML = positions.map(pos => {
+                            const currentPrice = prices[pos.symbol]?.price || pos.averageCost;
+                            const pnl = (currentPrice - pos.averageCost) * pos.quantity;
+                            const pnlClass = pnl >= 0 ? 'positive' : 'negative';
+                            return `
+                                <tr>
+                                    <td><strong>${pos.symbol}</strong></td>
+                                    <td>${pos.quantity}</td>
+                                    <td>₹${formatNumber(pos.averageCost)}</td>
+                                    <td>₹${formatNumber(currentPrice)}</td>
+                                    <td class="stock-change ${pnlClass}">
+                                        ${pnl >= 0 ? '+' : ''}₹${formatNumber(pnl)}
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load portfolio', error);
+            }
+        }
+
+        async function loadOrders() {
+            try {
+                const response = await fetch(`${API_BASE}/orders`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const orders = await response.json();
+                    const tbody = document.getElementById('ordersTable');
+
+                    if (orders.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">No orders yet</td></tr>`;
+                    } else {
+                        tbody.innerHTML = orders.slice(0, 10).map(order => `
+                            <tr>
+                                <td><strong>${order.symbol}</strong></td>
+                                <td><span class="side-badge ${order.side.toLowerCase()}">${order.side}</span></td>
+                                <td>${order.filledQuantity}/${order.quantity}</td>
+                                <td>₹${formatNumber(order.price)}</td>
+                                <td><span class="status-badge ${order.status.toLowerCase()}">${order.status}</span></td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load orders', error);
+            }
+        }
+
+        // Utils
+        function formatNumber(num) {
+            return num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function setLoading(textId, spinnerId, loading) {
+            const text = document.getElementById(textId);
+            const spinner = document.getElementById(spinnerId);
+            if (loading) {
+                text.classList.add('hidden');
+                spinner.classList.remove('hidden');
+            } else {
+                text.classList.remove('hidden');
+                spinner.classList.add('hidden');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>
